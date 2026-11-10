@@ -60,6 +60,13 @@ export interface StopwatchWidget extends Widget {
   resetKey: string | null
 }
 
+export interface FlipScannerWidget extends Widget {
+  anchor: Anchor
+  capitalDivines: number
+  targetDivines: number
+  minEdgePercent: number
+}
+
 export interface DelveGridWidget extends Widget {
   toggleKey: string | null
 }
