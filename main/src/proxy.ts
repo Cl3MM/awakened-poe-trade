@@ -8,6 +8,7 @@ const PROXY_HOSTS = [
   { host: 'pathofexile.tw', official: true },
   { host: 'poe.kakaogames.com', official: true },
   { host: 'poe.ninja', official: false },
+  { host: 'web.poecdn.com', official: true },
   { host: 'www.poeprices.info', official: false },
 ]
 
