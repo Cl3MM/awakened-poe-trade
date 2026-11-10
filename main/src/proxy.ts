@@ -42,8 +42,10 @@ export class HttpProxy {
       })
       proxyReq.addListener('response', (proxyRes) => {
         const resHeaders = { ...proxyRes.headers }
-        // `net.request` returns an already decoded body
+        // `net.request` returns an already decoded body,
+        // so the upstream (compressed) length no longer matches
         delete resHeaders['content-encoding']
+        delete resHeaders['content-length']
         res.writeHead(proxyRes.statusCode, proxyRes.statusMessage, resHeaders)
         ;(proxyRes as unknown as NodeJS.ReadableStream).pipe(res)
       })
