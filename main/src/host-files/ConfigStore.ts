@@ -26,8 +26,6 @@ export class ConfigStore {
   }
 
   private async save (contents: string, tmp: boolean) {
-    if (process.env.VITE_DEV_SERVER_URL) return
-
     if (tmp && !this.isTmpFile) {
       this.cfgPath += '.tmp'
       this.isTmpFile = true
