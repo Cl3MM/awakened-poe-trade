@@ -29,3 +29,16 @@ export async function listerBouteilles (home: string): Promise<string[]> {
 export async function candidatsCrossOverInstalles (home: string): Promise<string[]> {
   return candidatsCrossOver(home, await listerBouteilles(home))
 }
+
+// Sous macOS, un vieux journal du client natif peut rester à côté de celui de la bouteille :
+// on lit celui que le jeu écrit en ce moment, donc le plus récemment modifié.
+export async function journalLePlusRecent (chemins: string[]): Promise<string | null> {
+  let choisi: { chemin: string, modifie: number } | null = null
+  for (const chemin of chemins) {
+    try {
+      const { mtimeMs } = await fs.stat(chemin)
+      if (choisi == null || mtimeMs > choisi.modifie) choisi = { chemin, modifie: mtimeMs }
+    } catch {}
+  }
+  return choisi?.chemin ?? null
+}

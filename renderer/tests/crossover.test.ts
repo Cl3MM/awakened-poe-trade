@@ -1,10 +1,10 @@
 // Lancer : npm test (dans renderer/). Teste le code de main/ : il n'a pas de dépendance à Electron.
 import { test } from 'node:test'
 import * as assert from 'node:assert/strict'
-import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises'
+import { mkdtemp, mkdir, writeFile, rm, utimes } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { candidatsCrossOver, listerBouteilles } from '../../main/src/host-files/crossover.ts'
+import { candidatsCrossOver, listerBouteilles, journalLePlusRecent } from '../../main/src/host-files/crossover.ts'
 
 const BOUTEILLES = '/Users/joueur/Library/Application Support/CrossOver/Bottles'
 
@@ -46,4 +46,25 @@ test('listerBouteilles rend une liste vide quand CrossOver n’est pas installé
   } finally {
     await rm(home, { recursive: true, force: true })
   }
+})
+
+// Cas réel de Clément : un vieux journal du client Mac natif (2024) reste à côté de celui
+// de la bouteille, écrit chaque jour. Le refus d'ambiguïté de l'amont ne lirait alors rien.
+test('journalLePlusRecent choisit le journal écrit le plus récemment et ignore les absents', async () => {
+  const dossier = await mkdtemp(join(tmpdir(), 'apt-journal-'))
+  try {
+    const ancien = join(dossier, 'natif.txt')
+    const recent = join(dossier, 'bouteille.txt')
+    await writeFile(ancien, '')
+    await writeFile(recent, '')
+    await utimes(ancien, new Date('2024-11-20'), new Date('2024-11-20'))
+    await utimes(recent, new Date('2026-12-07'), new Date('2026-12-07'))
+    assert.equal(await journalLePlusRecent([ancien, join(dossier, 'absent.txt'), recent]), recent)
+  } finally {
+    await rm(dossier, { recursive: true, force: true })
+  }
+})
+
+test('journalLePlusRecent rend null quand aucun journal n’existe', async () => {
+  assert.equal(await journalLePlusRecent(['/nulle/part/Client.txt']), null)
 })

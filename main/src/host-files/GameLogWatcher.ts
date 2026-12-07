@@ -2,7 +2,7 @@ import { promises as fs, watchFile, unwatchFile } from 'fs'
 import path from 'path'
 import { app } from 'electron'
 import { guessFileLocation } from './utils'
-import { candidatsCrossOverInstalles } from './crossover'
+import { candidatsCrossOverInstalles, journalLePlusRecent } from './crossover'
 import { ServerEvents } from '../server'
 import { Logger } from '../RemoteLogger'
 
@@ -46,10 +46,9 @@ export class GameLogWatcher {
     }
 
     if (!logFile.length) {
-      const crossOver = process.platform === 'darwin'
-        ? await candidatsCrossOverInstalles(app.getPath('home'))
-        : []
-      const guessedPath = await guessFileLocation([...POSSIBLE_PATH, ...crossOver])
+      const guessedPath = process.platform === 'darwin'
+        ? await journalLePlusRecent([...POSSIBLE_PATH, ...await candidatsCrossOverInstalles(app.getPath('home'))])
+        : await guessFileLocation(POSSIBLE_PATH)
       if (guessedPath != null) {
         logFile = guessedPath
       } else {
