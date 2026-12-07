@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "vite",
     "lint": "eslint --ext .ts,.vue src",
-    "build": "vue-tsc --noEmit && vite build"
+    "build": "vue-tsc --noEmit && vite build",
+    "test": "node --test tests/calculette.test.ts"
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "6.x.x",

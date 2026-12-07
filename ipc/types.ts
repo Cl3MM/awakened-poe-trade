@@ -23,6 +23,7 @@ export interface ShortcutAction {
   } | {
     type: 'trigger-event'
     target: string
+    focusOverlay?: boolean
   } | {
     type: 'stash-search'
     text: string

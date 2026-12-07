@@ -67,6 +67,13 @@ export interface FlipScannerWidget extends Widget {
   minEdgePercent: number
 }
 
+export interface CalculetteWidget extends Widget {
+  anchor: Anchor
+  toggleKey: string | null
+  devise: 'chaos' | 'divine'
+  replie: boolean
+}
+
 export interface DelveGridWidget extends Widget {
   toggleKey: string | null
 }

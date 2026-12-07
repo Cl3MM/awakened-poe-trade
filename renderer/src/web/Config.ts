@@ -545,6 +545,15 @@ function getConfigForHost (): HostConfig {
           }
         })
       }
+    } else if (widget.wmType === 'calculette') {
+      const calculette = widget as widget.CalculetteWidget
+      if (calculette.toggleKey) {
+        actions.push({
+          shortcut: calculette.toggleKey,
+          keepModKeys: true,
+          action: { type: 'trigger-event', target: `calculette:${widget.wmId}`, focusOverlay: true }
+        })
+      }
     } else if (widget.wmType === 'item-search') {
       const itemSearch = widget as ItemSearchWidget
       if (itemSearch.ocrGemsKey) {
