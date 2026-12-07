@@ -554,6 +554,15 @@ function getConfigForHost (): HostConfig {
           action: { type: 'trigger-event', target: `calculette:${widget.wmId}`, focusOverlay: true }
         })
       }
+    } else if (widget.wmType === 'journal-faustus') {
+      const journal = widget as widget.JournalFaustusWidget
+      if (journal.toggleKey) {
+        actions.push({
+          shortcut: journal.toggleKey,
+          keepModKeys: true,
+          action: { type: 'trigger-event', target: `journal-faustus:${widget.wmId}`, focusOverlay: true }
+        })
+      }
     } else if (widget.wmType === 'item-search') {
       const itemSearch = widget as ItemSearchWidget
       if (itemSearch.ocrGemsKey) {

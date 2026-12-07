@@ -72,6 +72,11 @@ export interface ChuchotementsWidget extends Widget {
   toggleKey: string | null
 }
 
+export interface JournalFaustusWidget extends Widget {
+  anchor: Anchor
+  toggleKey: string | null
+}
+
 export interface CalculetteWidget extends Widget {
   anchor: Anchor
   toggleKey: string | null
