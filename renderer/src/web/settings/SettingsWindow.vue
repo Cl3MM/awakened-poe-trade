@@ -66,6 +66,7 @@ import SettingsDebug from './debug.vue'
 import SettingsMaps from '../map-check/settings-maps.vue'
 import SettingsStashSearch from '../stash-search/stash-search-editor.vue'
 import SettingsStopwatch from '../stopwatch/settings-stopwatch.vue'
+import SettingsJournalFaustus from '../journal-faustus/settings-journal-faustus.vue'
 import SettingsItemSearch from '../item-search/settings-item-search.vue'
 
 function shuffle<T> (array: T[]): T[] {
@@ -201,6 +202,8 @@ function menuByType (type?: string) {
   switch (type) {
     case 'stash-search':
       return [[SettingsStashSearch]]
+    case 'journal-faustus':
+      return [[SettingsJournalFaustus]]
     case 'timer':
       return [[SettingsStopwatch]]
     case 'item-check':

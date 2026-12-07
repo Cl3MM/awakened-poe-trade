@@ -67,6 +67,11 @@ export interface FlipScannerWidget extends Widget {
   minEdgePercent: number
 }
 
+export interface JournalFaustusWidget extends Widget {
+  anchor: Anchor
+  toggleKey: string | null
+}
+
 export interface DelveGridWidget extends Widget {
   toggleKey: string | null
 }
