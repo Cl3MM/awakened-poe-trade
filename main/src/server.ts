@@ -8,18 +8,22 @@ import { app } from 'electron'
 import { IpcEvent, IpcEventPayload, HostState } from '../../ipc/types'
 import { ConfigStore } from './host-files/ConfigStore'
 import { addFileUploadRoutes } from './host-files/file-uploads'
+import { addRejeuRoutes, PREFIXE_ROUTE as PREFIXE_REJEU } from './obs/route'
 import type { AppUpdater } from './AppUpdater'
 import type { Logger } from './RemoteLogger'
 
 export const server = createServer()
+// Dossier d'enregistrement d'OBS, renseigné par le rejeu de mort : il borne les fichiers servis.
+export const dossierRejeu: { courant: string | null } = { courant: null }
 const websocketServer = new WebSocketServer({ noServer: true })
 let lastActiveClient: WebSocket
 
 addFileUploadRoutes(server)
+addRejeuRoutes(server, () => dossierRejeu.courant)
 
 if (!process.env.VITE_DEV_SERVER_URL) {
   server.addListener('request', (req, res) => {
-    if (req.url?.startsWith('/config') || req.url?.startsWith('/uploads') || req.url?.startsWith('/proxy')) return
+    if (req.url?.startsWith('/config') || req.url?.startsWith('/uploads') || req.url?.startsWith('/proxy') || req.url?.startsWith(PREFIXE_REJEU)) return
 
     const filePath = (req.url === '/') ? '/index.html' : req.url!
     switch (path.extname(filePath)) {

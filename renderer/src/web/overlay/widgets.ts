@@ -86,6 +86,18 @@ export interface CalculetteWidget extends Widget {
   epingle: boolean
 }
 
+export interface RejeuMortWidget extends Widget {
+  anchor: Anchor
+  toggleKey: string | null
+  // Désactivé par défaut : l'activation lance et règle OBS.
+  actif: boolean
+  // Noms de personnages dont la mort déclenche le rejeu ; vide = toutes les morts.
+  personnages: string[]
+  dureeSecondes: number
+  // Mot de passe d'obs-websocket, généré par APT.
+  motDePasse: string
+}
+
 export interface DelveGridWidget extends Widget {
   toggleKey: string | null
 }

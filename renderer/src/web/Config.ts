@@ -563,6 +563,15 @@ function getConfigForHost (): HostConfig {
           action: { type: 'trigger-event', target: `journal-faustus:${widget.wmId}`, focusOverlay: true }
         })
       }
+    } else if (widget.wmType === 'rejeu-mort') {
+      const rejeu = widget as widget.RejeuMortWidget
+      if (rejeu.toggleKey) {
+        actions.push({
+          shortcut: rejeu.toggleKey,
+          keepModKeys: true,
+          action: { type: 'trigger-event', target: `rejeu-mort:${widget.wmId}`, focusOverlay: true }
+        })
+      }
     } else if (widget.wmType === 'item-search') {
       const itemSearch = widget as ItemSearchWidget
       if (itemSearch.ocrGemsKey) {
@@ -593,6 +602,18 @@ function getConfigForHost (): HostConfig {
     overlayKey: config.overlayKey,
     logKeys: config.logKeys,
     windowTitle: config.windowTitle,
-    language: config.language
+    language: config.language,
+    rejeuMort: rejeuMortPourHote(config.widgets)
+  }
+}
+
+// Le rejeu n'est actif que si le widget existe, est activé et porte son mot de passe.
+function rejeuMortPourHote (widgets: widget.Widget[]): HostConfig['rejeuMort'] {
+  const rejeu = widgets.find(w => w.wmType === 'rejeu-mort') as widget.RejeuMortWidget | undefined
+  return {
+    actif: Boolean(rejeu?.actif && rejeu.motDePasse),
+    personnages: rejeu?.personnages ?? [],
+    dureeSecondes: rejeu?.dureeSecondes ?? 20,
+    motDePasse: rejeu?.motDePasse ?? ''
   }
 }

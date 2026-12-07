@@ -8,6 +8,12 @@ export interface HostConfig {
   logKeys: boolean
   windowTitle: string
   language: string
+  rejeuMort: {
+    actif: boolean
+    personnages: string[]
+    dureeSecondes: number
+    motDePasse: string
+  }
 }
 
 export interface ShortcutAction {
@@ -71,6 +77,7 @@ export type IpcEvent =
   IpcSaveConfig |
   IpcUpdaterState |
   IpcGameLog |
+  IpcRejeuMort |
   IpcClientIsActive |
   IpcLogEntry |
   IpcHostConfig |
@@ -162,6 +169,13 @@ type IpcOcrText =
 type IpcGameLog =
   Event<'MAIN->CLIENT::game-log', {
     lines: string[]
+  }>
+
+type IpcRejeuMort =
+  Event<'MAIN->CLIENT::rejeu-mort', {
+    chemin: string
+    heure: string
+    personnage: string
   }>
 
 type IpcUpdaterState =

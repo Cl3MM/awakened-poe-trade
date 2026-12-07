@@ -18,6 +18,8 @@ const POSSIBLE_PATH =
   ] : []
 
 export class GameLogWatcher {
+  // Appelée avec chaque lot de lignes lues (utilisée par le rejeu de mort).
+  onLines: (lines: string[]) => void = () => {}
   private _wantedPath: string | null = null
   get actualPath () { return this._state?.path ?? null }
   private _state: {
@@ -92,6 +94,7 @@ export class GameLogWatcher {
         name: 'MAIN->CLIENT::game-log',
         payload: { lines }
       })
+      this.onLines(lines)
     }
 
     if (bytesRead) {
