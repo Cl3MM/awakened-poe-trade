@@ -11,7 +11,7 @@ const enum MessageChannel {
   WHISPER_TO = 'whisper.to'
 }
 
-interface LogEntry {
+export interface LogEntry {
   сhannel: MessageChannel
   guildTag?: string
   charName?: string
@@ -34,7 +34,7 @@ interface LogEntry {
   }
 }
 
-export function handleLine (line: string) {
+export function handleLine (line: string): LogEntry | undefined {
   const text = line.split('] ').slice(1).join('] ')
   if (!text) return
 
@@ -120,6 +120,8 @@ export function handleLine (line: string) {
       // console.log(entry)
     }
   }
+
+  return entry
 }
 
 const TRADE_WHISPER = {

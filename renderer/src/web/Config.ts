@@ -554,6 +554,15 @@ function getConfigForHost (): HostConfig {
           action: { type: 'ocr-text', target: 'heist-gems' }
         })
       }
+    } else if (widget.wmType === 'chuchotements') {
+      const chuchotements = widget as widget.ChuchotementsWidget
+      if (chuchotements.toggleKey) {
+        actions.push({
+          shortcut: chuchotements.toggleKey,
+          keepModKeys: true,
+          action: { type: 'trigger-event', target: `chuchotements:${widget.wmId}`, focusOverlay: true }
+        })
+      }
     }
   }
 
