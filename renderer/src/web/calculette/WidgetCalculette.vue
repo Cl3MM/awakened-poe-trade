@@ -19,6 +19,11 @@
       <button :class="$style.bouton" :title="config.replie ? 'Déplier' : 'Replier'" @click="config.replie = !config.replie">
         <i class="fas" :class="config.replie ? 'fa-chevron-right' : 'fa-chevron-left'" />
       </button>
+      <button :class="[$style.bouton, { [$style.epingle]: config.epingle }]"
+        :title="config.epingle ? 'Désépingler (masquée hors overlay)' : 'Épingler (reste visible sur le jeu)'"
+        @click="basculerEpingle">
+        <i class="fas fa-thumbtack" />
+      </button>
       <button :class="$style.bouton" title="Fermer" @click="wm.hide(config.wmId)">
         <i class="fas fa-times" />
       </button>
@@ -57,9 +62,10 @@ if (props.config.wmFlags[0] === 'uninitialized') {
   props.config.toggleKey = null
   props.config.devise = 'chaos'
   props.config.replie = false
+  props.config.epingle = false
   wm.show(props.config.wmId)
 }
-props.config.wmFlags = ['invisible-on-blur']
+props.config.wmFlags = props.config.epingle ? [] : ['invisible-on-blur']
 
 const champQuantite = ref<HTMLInputElement | null>(null)
 const quantite = ref('')
@@ -76,6 +82,11 @@ const titreTotal = computed(() => {
 })
 
 watch([quantite, prix], () => { copie.value = false })
+
+function basculerEpingle () {
+  props.config.epingle = !props.config.epingle
+  wm.setFlag(props.config.wmId, 'invisible-on-blur', !props.config.epingle)
+}
 
 function changerDevise () {
   props.config.devise = props.config.devise === 'chaos' ? 'divine' : 'chaos'
@@ -150,5 +161,9 @@ onUnmounted(() => { raccourci.abort() })
 
 .copie {
   @apply text-green-400;
+}
+
+.epingle {
+  color: #e9cf9e;
 }
 </style>

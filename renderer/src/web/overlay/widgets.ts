@@ -82,6 +82,8 @@ export interface CalculetteWidget extends Widget {
   toggleKey: string | null
   devise: 'chaos' | 'divine'
   replie: boolean
+  // Épinglée : reste visible par-dessus le jeu quand l'overlay n'est pas actif
+  epingle: boolean
 }
 
 export interface DelveGridWidget extends Widget {
