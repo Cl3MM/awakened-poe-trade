@@ -67,6 +67,7 @@ import SettingsMaps from '../map-check/settings-maps.vue'
 import SettingsStashSearch from '../stash-search/stash-search-editor.vue'
 import SettingsStopwatch from '../stopwatch/settings-stopwatch.vue'
 import SettingsChuchotements from '../chuchotements/settings-chuchotements.vue'
+import SettingsCalculette from '../calculette/settings-calculette.vue'
 import SettingsItemSearch from '../item-search/settings-item-search.vue'
 
 function shuffle<T> (array: T[]): T[] {
@@ -206,6 +207,8 @@ function menuByType (type?: string) {
       return [[SettingsStopwatch]]
     case 'chuchotements':
       return [[SettingsChuchotements]]
+    case 'calculette':
+      return [[SettingsCalculette]]
     case 'item-check':
       return [[SettingsItemcheck, SettingsMaps]]
     case 'price-check':

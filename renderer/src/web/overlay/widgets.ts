@@ -72,6 +72,13 @@ export interface ChuchotementsWidget extends Widget {
   toggleKey: string | null
 }
 
+export interface CalculetteWidget extends Widget {
+  anchor: Anchor
+  toggleKey: string | null
+  devise: 'chaos' | 'divine'
+  replie: boolean
+}
+
 export interface DelveGridWidget extends Widget {
   toggleKey: string | null
 }
