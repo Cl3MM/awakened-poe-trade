@@ -1,5 +1,5 @@
 <template>
-  <Widget :config="config" move-handles="tc" :removable="false" :hideable="false">
+  <Widget :config="config" move-handles="tc" :hideable="false">
     <div :class="$style.barre" @mouseenter="survoler(true)" @mouseleave="survoler(false)"
       @mousedown="activerOverlaySiEpinglee">
       <button :class="$style.bouton" :title="`Devise : ${config.devise} (cliquer pour changer)`" @click="changerDevise">
