@@ -15,6 +15,7 @@ import { OverlayVisibility } from './windowing/OverlayVisibility'
 import { GameLogWatcher } from './host-files/GameLogWatcher'
 import { HttpProxy } from './proxy'
 import { RejeuMort } from './obs/RejeuMort'
+import { reglageRecu } from './obs/reglage'
 
 if (!app.requestSingleInstanceLock()) {
   app.exit()
@@ -47,7 +48,7 @@ app.on('ready', async () => {
         overlay.updateOpts(cfg.overlayKey, cfg.windowTitle)
         shortcuts.updateActions(cfg.shortcuts, cfg.stashScroll, cfg.logKeys, cfg.restoreClipboard, cfg.language)
         gameLogWatcher.restart(cfg.clientLog ?? '')
-        rejeuMort.mettreAJour(cfg.rejeuMort)
+        rejeuMort.mettreAJour(reglageRecu(cfg.rejeuMort))
         gameConfig.readConfig(cfg.gameConfig ?? '')
         appUpdater.checkAtStartup()
         tray.overlayKey = cfg.overlayKey

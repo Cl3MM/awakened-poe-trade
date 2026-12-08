@@ -2,14 +2,12 @@
 import os from 'os'
 import { dossierRejeu, type ServerEvents } from '../server'
 import type { Logger } from '../RemoteLogger'
-import type { HostConfig } from '../../../ipc/types'
+import type { Reglage } from './reglage'
 import { mortsDesLignes } from './mort'
 import { ClientObs } from './ClientObs'
 import { delaiReessai } from './reessai'
 import { PORT_OBS } from './configObsWebsocket'
 import { lancerObs, obsTourne, preparerConfigObs } from './installationObs'
-
-type Reglage = HostConfig['rejeuMort']
 
 const ATTENTE_AVANT_SAUVEGARDE_MS = 2000
 const ESSAIS_MAX = 8

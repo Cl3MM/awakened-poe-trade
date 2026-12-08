@@ -5,6 +5,7 @@ import { nomDuMort, mortRetenue, mortsDesLignes } from '../../main/src/obs/mort.
 import { calculerAuthentification } from '../../main/src/obs/authentification.ts'
 import { fusionnerConfigObs, PORT_OBS } from '../../main/src/obs/configObsWebsocket.ts'
 import { cheminAutorise, parserPlage, typeVideo } from '../../main/src/obs/cheminsServis.ts'
+import { reglageRecu } from '../../main/src/obs/reglage.ts'
 
 const LIGNE = '2026/12/07 17:47:01 3134560197 cffb06be [INFO Client 268] : CovenCastWhenBoredOut has been slain.'
 
@@ -95,4 +96,10 @@ test('plage vidéo : début-fin, début seul, hors fichier', () => {
 test('type vidéo : seules les extensions de clip sont servies', () => {
   assert.equal(typeVideo('/a/clip.MP4'), 'video/mp4')
   assert.equal(typeVideo('/a/notes.txt'), null)
+})
+
+test('overlay d\'une version antérieure, sans section rejeuMort : rejeu inactif au lieu d\'un plantage', () => {
+  assert.equal(reglageRecu(undefined).actif, false)
+  const reglage = { actif: true, personnages: ['CovenCastWhenBoredOut'], dureeSecondes: 30, motDePasse: 'x' }
+  assert.deepEqual(reglageRecu(reglage), reglage)
 })
