@@ -46,6 +46,7 @@ import { registry } from './widget-registry'
 import { Host } from '@/web/background/IPC'
 import Widget from './Widget.vue'
 import { useI18nNs } from '@/web/i18n'
+import { exemplaireARouvrir } from './exemplaire-unique'
 
 export default defineComponent({
   widget: {
@@ -106,6 +107,8 @@ export default defineComponent({
           .map(({ widget }) => widget)
       }),
       createOfType (type: string) {
+        const existant = exemplaireARouvrir(wm.widgets.value, type)
+        if (existant) return wm.show(existant.wmId)
         wm.create(type)
       },
       toggle (widget: Pick<IWidget, 'wmId' | 'wmWants'>) {

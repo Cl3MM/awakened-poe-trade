@@ -1,5 +1,5 @@
 <template>
-  <Widget :config="config" move-handles="tc" :hideable="false">
+  <Widget :config="config" move-handles="tc" :hideable="false" :inline-edit="false">
     <div :class="$style.panneau">
       <div :class="$style.entete">
         <span :class="$style.titre">Rejeu de mort</span>
@@ -10,7 +10,7 @@
       </div>
 
       <div v-if="!config.actif" :class="$style.vide">
-        Rejeu désactivé : l'activer dans les paramètres du widget.
+        Rejeu désactivé : survoler ce widget et cliquer « Edit » à sa gauche pour l'activer.
       </div>
       <div v-else-if="!clips.length" :class="$style.vide">Aucune mort enregistrée.</div>
 

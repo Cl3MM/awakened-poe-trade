@@ -105,6 +105,7 @@ export class OverlayWindow {
       overlayInteractif: this.isInteractable,
       survolWidgetEpingle: this.survolWidgetEpingle
     })
+    this.logger.write(`debug [Souris] jeuActif=${this.poeWindow.isActive} interactif=${this.isInteractable} survol=${this.survolWidgetEpingle} ignorer=${ignorer}`)
     this.window.setIgnoreMouseEvents(ignorer, transmettre ? { forward: true } : undefined)
   }
 

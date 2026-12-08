@@ -1,5 +1,5 @@
 <template>
-  <Widget :config="config" move-handles="tc" :hideable="false">
+  <Widget :config="config" move-handles="tc" :hideable="false" :inline-edit="false">
     <div :class="$style.panneau">
       <div :class="$style.entete">
         <span :class="$style.titre">Journal Faustus</span>
