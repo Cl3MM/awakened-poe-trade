@@ -71,7 +71,7 @@ export type IpcEvent =
   IpcFocusChange |
   IpcVisibility |
   IpcFocusGame |
-  IpcSourisSurWidget |
+  IpcZoneWidgetEpingle |
   IpcActiverOverlay |
   IpcHideExclusiveWidget |
   IpcTrackArea |
@@ -110,9 +110,9 @@ type IpcVisibility =
 type IpcFocusGame =
   Event<'OVERLAY->MAIN::focus-game'>
 
-type IpcSourisSurWidget =
-  Event<'OVERLAY->MAIN::souris-sur-widget', {
-    dessus: boolean
+type IpcZoneWidgetEpingle =
+  Event<'OVERLAY->MAIN::zone-widget-epingle', {
+    zone: { x: number, y: number, largeur: number, hauteur: number } | null
   }>
 
 type IpcActiverOverlay =

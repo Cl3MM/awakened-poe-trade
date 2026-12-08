@@ -1,7 +1,6 @@
 <template>
   <Widget :config="config" move-handles="tc" :hideable="false" :inline-edit="false">
-    <div :class="$style.barre" @mouseenter="survoler(true)" @mouseleave="survoler(false)"
-      @mousedown="activerOverlaySiEpinglee">
+    <div ref="barre" :class="$style.barre" @mousedown="activerOverlaySiEpinglee">
       <button :class="$style.bouton" :title="`Devise : ${config.devise} (cliquer pour changer)`" @click="changerDevise">
         <img :src="`/images/${config.devise}.png`" :class="$style.icone">
       </button>
@@ -89,14 +88,23 @@ function basculerEpingle () {
   wm.setFlag(props.config.wmId, 'invisible-on-blur', !props.config.epingle)
 }
 
-// Épinglée sur le jeu, la barre prend la souris au survol (le clic n'atteint plus le jeu)
-// et un clic passe l'overlay en mode interactif, comme Maj + Espace.
-function survoler (dessus: boolean) {
-  Host.sendEvent({
-    name: 'OVERLAY->MAIN::souris-sur-widget',
-    payload: { dessus: dessus && props.config.epingle }
-  })
+// Épinglée sur le jeu, la barre signale sa place à main, qui suit le curseur et lui donne
+// la souris au survol (le clic n'atteint plus le jeu) ; un clic passe l'overlay en mode
+// interactif, comme Maj + Espace. Relevée toutes les 500 ms : suit un déplacement du widget.
+const barre = ref<HTMLElement | null>(null)
+let zoneEnvoyee: string | undefined
+
+function envoyerZone (epinglee: boolean) {
+  const r = barre.value?.getBoundingClientRect()
+  const zone = epinglee && r && r.width > 0
+    ? { x: window.screenX + r.left, y: window.screenY + r.top, largeur: r.width, hauteur: r.height }
+    : null
+  const cle = JSON.stringify(zone)
+  if (cle === zoneEnvoyee) return
+  zoneEnvoyee = cle
+  Host.sendEvent({ name: 'OVERLAY->MAIN::zone-widget-epingle', payload: { zone } })
 }
+const suiviZone = setInterval(() => { envoyerZone(props.config.epingle) }, 500)
 
 function activerOverlaySiEpinglee () {
   if (!props.config.epingle) return
@@ -124,7 +132,11 @@ const raccourci = Host.onEvent('MAIN->CLIENT::widget-action', (e) => {
   wm.show(props.config.wmId)
   nextTick(() => { champQuantite.value?.select() })
 })
-onUnmounted(() => { raccourci.abort() })
+onUnmounted(() => {
+  raccourci.abort()
+  clearInterval(suiviZone)
+  envoyerZone(false)
+})
 </script>
 
 <style lang="postcss" module>

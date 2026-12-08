@@ -4,7 +4,8 @@ import { OverlayController, OVERLAY_WINDOW_OPTS } from 'electron-overlay-window'
 import type { ServerEvents } from '../server'
 import type { Logger } from '../RemoteLogger'
 import type { GameWindow } from './GameWindow'
-import { optionsSouris } from './sourisOverlay'
+import { uIOhook, UiohookMouseEvent } from 'uiohook-napi'
+import { optionsSouris, pointDansZone, Zone } from './sourisOverlay'
 
 export class OverlayWindow {
   public isInteractable = false
@@ -13,6 +14,7 @@ export class OverlayWindow {
   private overlayKey: string = 'Shift + Space'
   private isOverlayKeyUsed = false
   private survolWidgetEpingle = false
+  private zoneEpinglee: Zone | null = null
 
   constructor (
     private server: ServerEvents,
@@ -20,10 +22,7 @@ export class OverlayWindow {
     private poeWindow: GameWindow,
   ) {
     this.server.onEventAnyClient('OVERLAY->MAIN::focus-game', this.assertGameActive)
-    this.server.onEventAnyClient('OVERLAY->MAIN::souris-sur-widget', ({ dessus }) => {
-      this.survolWidgetEpingle = dessus
-      this.appliquerSouris()
-    })
+    this.server.onEventAnyClient('OVERLAY->MAIN::zone-widget-epingle', ({ zone }) => { this.suivreZone(zone) })
     this.server.onEventAnyClient('OVERLAY->MAIN::activer-overlay', this.assertOverlayActive)
     this.poeWindow.on('active-change', this.handlePoeWindowActiveChange)
     this.poeWindow.onAttach(this.handleOverlayAttached)
@@ -107,6 +106,36 @@ export class OverlayWindow {
     })
     this.logger.write(`debug [Souris] jeuActif=${this.poeWindow.isActive} interactif=${this.isInteractable} survol=${this.survolWidgetEpingle} ignorer=${ignorer}`)
     this.window.setIgnoreMouseEvents(ignorer, transmettre ? { forward: true } : undefined)
+  }
+
+  // Sous macOS, l'overlay qui ignore la souris ne reçoit aucun mouvement au-dessus du jeu
+  // (forward sans effet) : on suit le curseur au niveau du système, comme WidgetAreaTracker.
+  private suivreZone (zone: Zone | null) {
+    if (zone && !this.zoneEpinglee) {
+      uIOhook.addListener('mousemove', this.surMouvement)
+      uIOhook.addListener('mousedown', this.surClic)
+    } else if (!zone && this.zoneEpinglee) {
+      uIOhook.removeListener('mousemove', this.surMouvement)
+      uIOhook.removeListener('mousedown', this.surClic)
+    }
+    this.zoneEpinglee = zone
+    if (!zone) this.changerSurvol(false)
+  }
+
+  private readonly surMouvement = (e: UiohookMouseEvent) => {
+    this.changerSurvol(pointDansZone(e, this.zoneEpinglee))
+  }
+
+  // Le premier clic sur une fenêtre inactive n'atteint pas la page sous macOS :
+  // on active l'overlay dès le clic système, pour que la saisie suive.
+  private readonly surClic = (e: UiohookMouseEvent) => {
+    if (this.poeWindow.isActive && pointDansZone(e, this.zoneEpinglee)) this.assertOverlayActive()
+  }
+
+  private changerSurvol (dessus: boolean) {
+    if (dessus === this.survolWidgetEpingle) return
+    this.survolWidgetEpingle = dessus
+    this.appliquerSouris()
   }
 
   toggleActiveState = () => {

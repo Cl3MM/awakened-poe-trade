@@ -17,3 +17,17 @@ export function optionsSouris (etat: EtatSouris): OptionsSouris {
   if (etat.jeuActif && etat.survolWidgetEpingle) return { ignorer: false, transmettre: false }
   return { ignorer: true, transmettre: true }
 }
+
+export interface Zone {
+  x: number
+  y: number
+  largeur: number
+  hauteur: number
+}
+
+// Point et zone en coordonnées écran (pixels CSS, comme `window.screenX` côté renderer).
+export function pointDansZone (point: { x: number, y: number }, zone: Zone | null): boolean {
+  if (!zone) return false
+  return point.x >= zone.x && point.x < zone.x + zone.largeur &&
+    point.y >= zone.y && point.y < zone.y + zone.hauteur
+}
