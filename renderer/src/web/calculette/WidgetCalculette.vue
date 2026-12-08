@@ -1,6 +1,7 @@
 <template>
   <Widget :config="config" move-handles="tc" :removable="false" :hideable="false">
-    <div :class="$style.barre">
+    <div :class="$style.barre" @mouseenter="survoler(true)" @mouseleave="survoler(false)"
+      @mousedown="activerOverlaySiEpinglee">
       <button :class="$style.bouton" :title="`Devise : ${config.devise} (cliquer pour changer)`" @click="changerDevise">
         <img :src="`/images/${config.devise}.png`" :class="$style.icone">
       </button>
@@ -86,6 +87,20 @@ watch([quantite, prix], () => { copie.value = false })
 function basculerEpingle () {
   props.config.epingle = !props.config.epingle
   wm.setFlag(props.config.wmId, 'invisible-on-blur', !props.config.epingle)
+}
+
+// Épinglée sur le jeu, la barre prend la souris au survol (le clic n'atteint plus le jeu)
+// et un clic passe l'overlay en mode interactif, comme Maj + Espace.
+function survoler (dessus: boolean) {
+  Host.sendEvent({
+    name: 'OVERLAY->MAIN::souris-sur-widget',
+    payload: { dessus: dessus && props.config.epingle }
+  })
+}
+
+function activerOverlaySiEpinglee () {
+  if (!props.config.epingle) return
+  Host.sendEvent({ name: 'OVERLAY->MAIN::activer-overlay', payload: undefined })
 }
 
 function changerDevise () {

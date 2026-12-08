@@ -4,6 +4,7 @@ import { OverlayController, OVERLAY_WINDOW_OPTS } from 'electron-overlay-window'
 import type { ServerEvents } from '../server'
 import type { Logger } from '../RemoteLogger'
 import type { GameWindow } from './GameWindow'
+import { optionsSouris } from './sourisOverlay'
 
 export class OverlayWindow {
   public isInteractable = false
@@ -11,6 +12,7 @@ export class OverlayWindow {
   private window?: BrowserWindow
   private overlayKey: string = 'Shift + Space'
   private isOverlayKeyUsed = false
+  private survolWidgetEpingle = false
 
   constructor (
     private server: ServerEvents,
@@ -18,6 +20,11 @@ export class OverlayWindow {
     private poeWindow: GameWindow,
   ) {
     this.server.onEventAnyClient('OVERLAY->MAIN::focus-game', this.assertGameActive)
+    this.server.onEventAnyClient('OVERLAY->MAIN::souris-sur-widget', ({ dessus }) => {
+      this.survolWidgetEpingle = dessus
+      this.appliquerSouris()
+    })
+    this.server.onEventAnyClient('OVERLAY->MAIN::activer-overlay', this.assertOverlayActive)
     this.poeWindow.on('active-change', this.handlePoeWindowActiveChange)
     this.poeWindow.onAttach(this.handleOverlayAttached)
 
@@ -89,6 +96,18 @@ export class OverlayWindow {
     }
   }
 
+  // La lib remet `setIgnoreMouseEvents(true)` sans `forward` (attach, focus, focusTarget) :
+  // on réapplique notre choix juste après elle.
+  private appliquerSouris = () => {
+    if (!this.window) return
+    const { ignorer, transmettre } = optionsSouris({
+      jeuActif: this.poeWindow.isActive,
+      overlayInteractif: this.isInteractable,
+      survolWidgetEpingle: this.survolWidgetEpingle
+    })
+    this.window.setIgnoreMouseEvents(ignorer, transmettre ? { forward: true } : undefined)
+  }
+
   toggleActiveState = () => {
     this.isOverlayKeyUsed = true
     if (this.isInteractable) {
@@ -148,6 +167,7 @@ export class OverlayWindow {
         'You need to restart Awakened PoE Trade with administrator rights.'
       )
     } else {
+      process.nextTick(this.appliquerSouris)
       this.server.sendEventTo('broadcast', {
         name: 'MAIN->OVERLAY::overlay-attached',
         payload: undefined
@@ -159,6 +179,9 @@ export class OverlayWindow {
     if (isActive && this.isInteractable) {
       this.isInteractable = false
     }
+    // Le widget a pu disparaître sans mouseleave (overlay masqué) : on repart de zéro.
+    this.survolWidgetEpingle = false
+    process.nextTick(this.appliquerSouris)
     this.server.sendEventTo('broadcast', {
       name: 'MAIN->OVERLAY::focus-change',
       payload: {

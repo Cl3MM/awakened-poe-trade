@@ -71,6 +71,8 @@ export type IpcEvent =
   IpcFocusChange |
   IpcVisibility |
   IpcFocusGame |
+  IpcSourisSurWidget |
+  IpcActiverOverlay |
   IpcHideExclusiveWidget |
   IpcTrackArea |
   // events used by any type of Client:
@@ -107,6 +109,14 @@ type IpcVisibility =
 
 type IpcFocusGame =
   Event<'OVERLAY->MAIN::focus-game'>
+
+type IpcSourisSurWidget =
+  Event<'OVERLAY->MAIN::souris-sur-widget', {
+    dessus: boolean
+  }>
+
+type IpcActiverOverlay =
+  Event<'OVERLAY->MAIN::activer-overlay'>
 
 type IpcHideExclusiveWidget =
   Event<'MAIN->OVERLAY::hide-exclusive-widget'>
