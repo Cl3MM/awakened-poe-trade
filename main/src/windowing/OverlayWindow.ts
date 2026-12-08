@@ -111,6 +111,7 @@ export class OverlayWindow {
   // Sous macOS, l'overlay qui ignore la souris ne reçoit aucun mouvement au-dessus du jeu
   // (forward sans effet) : on suit le curseur au niveau du système, comme WidgetAreaTracker.
   private suivreZone (zone: Zone | null) {
+    this.logger.write(`debug [Souris] zone=${JSON.stringify(zone)}`)
     if (zone && !this.zoneEpinglee) {
       uIOhook.addListener('mousemove', this.surMouvement)
       uIOhook.addListener('mousedown', this.surClic)
@@ -129,6 +130,7 @@ export class OverlayWindow {
   // Le premier clic sur une fenêtre inactive n'atteint pas la page sous macOS :
   // on active l'overlay dès le clic système, pour que la saisie suive.
   private readonly surClic = (e: UiohookMouseEvent) => {
+    this.logger.write(`debug [Souris] clic x=${e.x} y=${e.y} zone=${JSON.stringify(this.zoneEpinglee)}`)
     if (this.poeWindow.isActive && pointDansZone(e, this.zoneEpinglee)) this.assertOverlayActive()
   }
 
