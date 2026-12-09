@@ -1,45 +1,39 @@
 <template>
-  <widget :config="config" :hideable="false" :removable="false" move-handles="corners" v-slot="{ isEditing }">
-    <div class="widget-default-style">
-      <div class="p-1 flex gap-1 items-center text-base">
-        <template v-for="widget in widgets" :key="widget.wmId">
-          <button @click="toggle(widget)"
-            :class="widget.wmWants === 'show' ? 'border-gray-500' : 'border-gray-800'"
-            class="bg-gray-800 rounded text-gray-100 p-2 leading-none whitespace-nowrap border"
-          >
-            <i v-if="widget.icon" class="fas align-bottom" :class="widget.icon" />
-            <template v-if="widget.title">{{ widget.title }}</template>
+  <widget :config="config" :hideable="false" :removable="false" :readonly="true" move-handles="corners">
+    <nav :class="$style.barre" aria-label="Barre des outils">
+      <button v-for="outil in outils" :key="outil.wmId" :class="$style.outil"
+        :aria-pressed="outil.ouvert" @click="basculer(outil)">
+        <i v-if="outil.icone" class="fas" :class="outil.icone" />
+        <span v-if="outil.nom">{{ outil.nom }}</span>
+      </button>
+      <span :class="$style.separateur" />
+      <ui-popover>
+        <template #target>
+          <button class="apt-btn" aria-label="Ajouter ou retirer des outils" title="Ajouter ou retirer des outils">
+            <i class="fas fa-ellipsis-h" />
           </button>
         </template>
-        <ui-popover>
-          <template #target>
-            <button class="rounded text-gray-600 px-2 py-1 leading-none"><i class="fas fa-ellipsis-h"></i></button>
-          </template>
-          <template #content>
-            <div class="flex flex-col justify-center text-base">
-              <div class="text-gray-600 text-sm px-1 select-none whitespace-nowrap">{{ t(':add') }}</div>
-              <button v-for="spec in instantiableWidgets" :key="spec.type"
-                class="text-left hover:bg-gray-400 rounded px-1 whitespace-nowrap"
-                @click="createOfType(spec.type)">{{ t(spec.trNameKey ?? spec.type) }}</button>
-            </div>
-          </template>
-        </ui-popover>
-      </div>
-      <div v-if="isEditing" class="text-gray-100 px-2 pb-1 whitespace-nowrap">
-        <ui-toggle v-model="config.alwaysShow">{{ t(':always_show') }}</ui-toggle>
-      </div>
-      <div v-else class="px-1 pb-1">
-        <textarea class="px-2 py-1.5 bg-gray-700 rounded resize-none block"
-          rows="1" spellcheck="false"
-          :placeholder="t(':price_check')" @input="handleItemPaste"></textarea>
-      </div>
-    </div>
+        <template #content>
+          <div :class="$style.panneau">
+            <div :class="$style.intitule">Outils dans la barre</div>
+            <label v-for="w in widgetsDeLaBarre" :key="w.wmId" :class="$style.ligne">
+              <input type="checkbox" :checked="w.dansLaBarre" @change="basculerRetire(w.wmId)">
+              {{ w.nom }}
+            </label>
+            <div :class="$style.intitule">{{ t(':add') }}</div>
+            <button v-for="spec in instantiableWidgets" :key="spec.type" :class="$style.ligne"
+              @click="createOfType(spec.type)">{{ t(spec.trNameKey ?? spec.type) }}</button>
+          </div>
+        </template>
+      </ui-popover>
+      <textarea :class="$style.prix" rows="1" spellcheck="false"
+        :placeholder="t(':price_check')" @input="handleItemPaste"></textarea>
+    </nav>
   </widget>
 </template>
 
 <script lang="ts">
 import { defineComponent, PropType, computed, inject } from 'vue'
-import UiToggle from '@/web/ui/UiToggle.vue'
 import UiPopover from '@/web/ui/Popover.vue'
 import { Widget as IWidget, WidgetManager, WidgetMenu, WidgetSpec } from './interfaces'
 import { registry } from './widget-registry'
@@ -47,6 +41,8 @@ import { Host } from '@/web/background/IPC'
 import Widget from './Widget.vue'
 import { useI18nNs } from '@/web/i18n'
 import { exemplaireARouvrir } from './exemplaire-unique'
+import { basculerRetire, lireTitre, outilsDeLaBarre } from './barre-outils'
+import './theme-bleu.css'
 
 export default defineComponent({
   widget: {
@@ -65,11 +61,12 @@ export default defineComponent({
           x: 5,
           y: 5
         },
-        alwaysShow: false
+        alwaysShow: false,
+        retires: []
       }
     }
   } satisfies WidgetSpec,
-  components: { Widget, UiToggle, UiPopover },
+  components: { Widget, UiPopover },
   props: {
     config: {
       type: Object as PropType<WidgetMenu>,
@@ -78,44 +75,55 @@ export default defineComponent({
   },
   setup (props) {
     const wm = inject<WidgetManager>('wm')!
+    // Une config enregistrée avant la barre n'a pas ce champ.
+    if (!props.config.retires) props.config.retires = []
 
-    const widgets = computed(() => {
-      return wm.widgets.value.filter(widget =>
-        !widget.wmFlags.includes('menu::skip') &&
-        (props.config.alwaysShow || (widget.wmWants === 'hide'))
-      ).map((widget) => {
-        const regexMatch = widget.wmTitle
-          .match(/^(?:\{icon=(?<icon>[^}]+)\}\s*)?(?<title>.*)$/)
-        return {
-          wmId: widget.wmId,
-          wmWants: widget.wmWants,
-          title: regexMatch?.groups!.title ||
-            ((!regexMatch?.groups!.icon) ? `#${widget.wmId}` : undefined),
-          icon: regexMatch?.groups!.icon
-        }
-      })
-    })
+    const nomDe = (widget: IWidget) => {
+      const { nom, icone } = lireTitre(widget.wmTitle, widget.wmId)
+      return { nom, icone }
+    }
+
+    const outils = computed(() =>
+      outilsDeLaBarre(wm.widgets.value, props.config.retires).map(widget => ({
+        wmId: widget.wmId,
+        ouvert: widget.wmWants === 'show',
+        ...nomDe(widget)
+      })))
+
+    const widgetsDeLaBarre = computed(() =>
+      outilsDeLaBarre(wm.widgets.value, []).map(widget => ({
+        wmId: widget.wmId,
+        nom: nomDe(widget).nom ?? widget.wmTitle,
+        dansLaBarre: !props.config.retires.includes(widget.wmId)
+      })))
 
     const { t } = useI18nNs('widget_menu')
 
     return {
       t,
-      widgets,
+      outils,
+      widgetsDeLaBarre,
       instantiableWidgets: computed(() => {
         return registry.widgets
           .filter(({ widget }) => widget.instances === 'multi')
           .map(({ widget }) => widget)
       }),
+      basculerRetire (wmId: number) {
+        props.config.retires = basculerRetire(props.config.retires, wmId)
+      },
       createOfType (type: string) {
         const existant = exemplaireARouvrir(wm.widgets.value, type)
-        if (existant) return wm.show(existant.wmId)
+        if (existant) {
+          props.config.retires = props.config.retires.filter(id => id !== existant.wmId)
+          return wm.show(existant.wmId)
+        }
         wm.create(type)
       },
-      toggle (widget: Pick<IWidget, 'wmId' | 'wmWants'>) {
-        if (widget.wmWants === 'hide') {
-          wm.show(widget.wmId)
+      basculer (outil: { wmId: number, ouvert: boolean }) {
+        if (outil.ouvert) {
+          wm.hide(outil.wmId)
         } else {
-          wm.hide(widget.wmId)
+          wm.show(outil.wmId)
         }
       },
       handleItemPaste (e: Event) {
@@ -139,3 +147,89 @@ export default defineComponent({
   }
 })
 </script>
+
+<style lang="postcss" module>
+.barre {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 6px;
+  border: 1px solid var(--apt-bord);
+  background: var(--apt-fond);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+
+.outil {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 2.5rem;
+  padding: 0 0.75rem;
+  border-radius: 4px;
+  white-space: nowrap;
+  color: var(--apt-sourd);
+
+  &:hover {
+    background: var(--apt-fond-tete);
+    color: var(--apt-texte);
+  }
+
+  &[aria-pressed='true'] {
+    background: var(--apt-actif);
+    color: var(--apt-texte);
+    box-shadow: inset 0 -2px 0 var(--apt-accent);
+
+    i {
+      color: var(--apt-accent);
+    }
+  }
+}
+
+.separateur {
+  width: 1px;
+  align-self: stretch;
+  margin: 6px 4px;
+  background: var(--apt-bord);
+}
+
+.panneau {
+  display: flex;
+  flex-direction: column;
+  min-width: 15rem;
+  padding: 0.25rem 0;
+  background: var(--apt-fond);
+  color: var(--apt-texte);
+}
+
+.intitule {
+  padding: 0.4rem 0.75rem 0.2rem;
+  font-size: 0.85rem;
+  color: var(--apt-sourd);
+}
+
+.ligne {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2rem;
+  padding: 0 0.75rem;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--apt-fond-tete);
+  }
+}
+
+.prix {
+  width: 9rem;
+  margin-left: 4px;
+  padding: 0.4rem 0.5rem;
+  resize: none;
+  border-radius: 4px;
+  background: var(--apt-fond-champ);
+  color: var(--apt-texte);
+}
+</style>
