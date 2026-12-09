@@ -1,21 +1,37 @@
 <template>
-  <Widget :config="config" move-handles="corners" :inline-edit="false">
-    <div class="widget-default-style p-1 flex flex-col overflow-y-auto min-h-0" style="min-width: 5rem;">
-      <div class="text-gray-100 p-1 flex items-center justify-between gap-4">
-        <span class="truncate">{{ config.wmTitle || 'Untitled' }}</span>
-        <ui-toggle v-if="hasHotkeys"
-          v-model="config.enableHotkeys">{{ t('stash_search.enable_keys') }}</ui-toggle>
-      </div>
-      <div class="flex flex-col gap-y-1 overflow-y-auto min-h-0">
-        <button v-for="entry in config.entries" :key="entry.id"
-          @click="stashSearch(entry.text)" :class="$style.searchBtn">
-          <span>{{ entry.name || entry.text }}</span>
-          <span v-if="entry.hotkey && config.enableHotkeys"
-            :class="$style.hotkey">{{ entry.hotkey }}</span>
+  <FenetreMaison :config="config" :titre="config.wmTitle || 'Recherches'" :etat="etat" :aide="AIDE" largeur="20rem">
+    <template #actions>
+      <button class="apt-btn" aria-label="Modifier les recherches" :aria-pressed="edition"
+        title="Ajouter, renommer ou supprimer des recherches" @click="edition = !edition">
+        <i class="fas fa-pen" />
+      </button>
+    </template>
+    <div v-if="edition" :class="$style.corps">
+      <input v-model="config.wmTitle" class="apt-champ" aria-label="Titre de la fenêtre" placeholder="Titre de la fenêtre">
+      <div v-for="entry in config.entries" :key="entry.id" :class="$style.edition">
+        <div :class="$style.champs">
+          <input v-model="entry.name" class="apt-champ" aria-label="Nom de la recherche" placeholder="Nom">
+          <input v-model="entry.text" class="apt-champ" aria-label="Texte ou regex cherché" placeholder="Texte cherché"
+            :class="{ [$style.trop]: entry.text.length > 250 }">
+        </div>
+        <button class="apt-btn" :class="$style.suppr" aria-label="Supprimer cette recherche" title="Supprimer cette recherche"
+          @click="config.entries = supprimerRecherche(config.entries, entry.id)">
+          <i class="fas fa-trash" />
         </button>
       </div>
+      <button :class="$style.ajouter" @click="config.entries = ajouterRecherche(config.entries)">
+        + Ajouter une recherche
+      </button>
     </div>
-  </Widget>
+    <div v-else :class="$style.corps">
+      <ui-toggle v-if="hasHotkeys" v-model="config.enableHotkeys">{{ t('stash_search.enable_keys') }}</ui-toggle>
+      <button v-for="entry in config.entries" :key="entry.id" :class="$style.searchBtn" @click="stashSearch(entry.text)">
+        <span :class="$style.nom">{{ libelle(entry) }}</span>
+        <span v-if="entry.name.trim()" :class="$style.texte">{{ entry.text }}</span>
+        <span v-if="entry.hotkey && config.enableHotkeys" :class="$style.hotkey">{{ entry.hotkey }}</span>
+      </button>
+    </div>
+  </FenetreMaison>
 </template>
 
 <script lang="ts">
@@ -75,13 +91,14 @@ export default {
 </script>
 
 <script setup lang="ts">
-import { inject, computed, watch } from 'vue'
+import { inject, computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { MainProcess } from '@/web/background/IPC'
 import { pushHostConfig } from '@/web/Config'
 import type { WidgetManager } from '../overlay/interfaces.js'
 
-import Widget from '../overlay/Widget.vue'
+import FenetreMaison from '../overlay/FenetreMaison.vue'
+import { ajouterRecherche, libelle, supprimerRecherche } from './recherches.js'
 import UiToggle from '@/web/ui/UiToggle.vue'
 
 const props = defineProps<{
@@ -111,6 +128,10 @@ function stashSearch (text: string) {
   })
 }
 
+const AIDE = 'Chaque bouton est une recherche enregistrée : un clic l\'écrit dans la case de recherche du coffre ouvert, et le jeu surligne les objets qui y répondent. Le crayon permet d\'ajouter, de renommer ou de supprimer des recherches.'
+const edition = ref(false)
+const etat = computed(() => `${props.config.entries.length} recherche${props.config.entries.length > 1 ? 's' : ''}`)
+
 const hasHotkeys = computed(() => props.config
   .entries.some(entry => entry.hotkey != null))
 
@@ -122,27 +143,86 @@ const { t } = useI18n()
 </script>
 
 <style lang="postcss" module>
+.corps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.6rem;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
 .searchBtn {
   flex-shrink: 0;
-  @apply rounded;
-  @apply max-w-sm;
-  @apply p-2 leading-4;
-  @apply text-gray-100 bg-gray-800;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 4px;
   text-align: left;
+  border: 1px solid var(--apt-filet);
+  background: var(--apt-fond-tete);
   overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 
   &:hover {
-    @apply bg-gray-700;
+    background: var(--apt-actif);
   }
 }
 
+.nom,
+.texte {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.texte {
+  font-size: 0.85rem;
+  color: var(--apt-sourd);
+}
+
 .hotkey {
-  text-align: center;
-  display: inline-block;
-  @apply text-black bg-gray-400;
-  @apply rounded;
-  @apply px-1 ml-1;
+  align-self: flex-start;
+  padding: 0 0.25rem;
+  border-radius: 3px;
+  font-size: 0.8rem;
+  background: var(--apt-sourd);
+  color: var(--apt-fond-creux);
+}
+
+.edition {
+  display: flex;
+  gap: 0.25rem;
+  align-items: flex-start;
+  padding: 0.4rem;
+  border: 1px dashed var(--apt-bord);
+  border-radius: 4px;
+}
+
+.champs {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.trop {
+  border-color: var(--apt-danger);
+}
+
+.suppr {
+  color: var(--apt-danger);
+}
+
+.ajouter {
+  height: 2.25rem;
+  border: 1px dashed var(--apt-accent);
+  border-radius: 4px;
+  color: var(--apt-accent);
+
+  &:hover {
+    background: var(--apt-fond-tete);
+  }
 }
 </style>
