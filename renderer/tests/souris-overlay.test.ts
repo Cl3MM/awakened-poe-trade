@@ -19,9 +19,15 @@ test('overlay interactif : il prend toujours la souris, survol ou non', () => {
   assert.equal(optionsSouris({ ...interactif, survolWidgetEpingle: true }).ignorer, false)
 })
 
-test('jeu inactif et overlay non interactif : un survol resté en mémoire ne vole pas la souris', () => {
-  const rien = { jeuActif: false, overlayInteractif: false, survolWidgetEpingle: true }
-  assert.equal(optionsSouris(rien).ignorer, true)
+// Vu en jeu le 09/12 : après un clic dans une autre appli, le jeu passe inactif ; le clic
+// suivant sur la calculette épinglée, toujours affichée, partait au jeu et le perso bougeait.
+test('jeu inactif, souris sur la calculette épinglée : l\'overlay prend quand même le clic', () => {
+  const autreAppliDevant = { jeuActif: false, overlayInteractif: false, survolWidgetEpingle: true }
+  assert.equal(optionsSouris(autreAppliDevant).ignorer, false)
+})
+
+test('jeu inactif, souris ailleurs : l\'overlay laisse passer les clics', () => {
+  assert.equal(optionsSouris({ ...JEU, jeuActif: false }).ignorer, true)
 })
 
 test('le transmis (forward) n\'est actif que quand l\'overlay ignore les clics', () => {

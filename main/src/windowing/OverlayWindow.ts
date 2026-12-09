@@ -131,7 +131,7 @@ export class OverlayWindow {
   // on active l'overlay dès le clic système, pour que la saisie suive.
   private readonly surClic = (e: UiohookMouseEvent) => {
     this.logger.write(`debug [Souris] clic x=${e.x} y=${e.y} zone=${JSON.stringify(this.zoneEpinglee)}`)
-    if (this.poeWindow.isActive && pointDansZone(e, this.zoneEpinglee)) this.assertOverlayActive()
+    if (pointDansZone(e, this.zoneEpinglee)) this.assertOverlayActive()
   }
 
   private changerSurvol (dessus: boolean) {

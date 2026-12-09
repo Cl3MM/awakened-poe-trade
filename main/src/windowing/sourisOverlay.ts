@@ -14,7 +14,8 @@ export interface OptionsSouris {
 // ce qui permet au renderer de détecter le survol d'un widget épinglé.
 export function optionsSouris (etat: EtatSouris): OptionsSouris {
   if (etat.overlayInteractif) return { ignorer: false, transmettre: false }
-  if (etat.jeuActif && etat.survolWidgetEpingle) return { ignorer: false, transmettre: false }
+  // Le widget épinglé reste affiché même quand une autre appli est devant le jeu.
+  if (etat.survolWidgetEpingle) return { ignorer: false, transmettre: false }
   return { ignorer: true, transmettre: true }
 }
 
