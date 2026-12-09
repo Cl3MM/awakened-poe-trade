@@ -1,44 +1,38 @@
 <template>
-  <Widget :config="config" move-handles="tc" :hideable="false" :inline-edit="false">
-    <div :class="$style.panneau">
-      <div :class="$style.entete">
-        <span :class="$style.titre">Chuchotements de commerce</span>
-        <span :class="$style.compte">{{ liste.length }}</span>
-        <button :class="$style.vider" :disabled="!aVider" title="Supprimer les lignes non épinglées" @click="viderTout">
-          Vider
-        </button>
-        <button :class="$style.bouton" title="Fermer" @click="wm.hide(config.wmId)">
-          <i class="fas fa-times" />
-        </button>
-      </div>
-      <div v-if="!lignes.length" :class="$style.vide">Aucune demande d'achat reçue.</div>
-      <ul v-else :class="$style.liste">
-        <li v-for="c in lignes" :key="c.id" :class="[$style.ligne, { [$style.epingle]: c.epingle }]">
-          <span :class="$style.heure" :title="c.horodatage">{{ libelleHeure(c.horodatage, maintenant) }}</span>
-          <div :class="$style.detail">
-            <div>
-              <span :class="$style.acheteur">{{ c.acheteur }}</span>
-              veut
-              <span :class="$style.objet">{{ c.quantite ? `${c.quantite} × ` : '' }}{{ c.objet }}</span>
-            </div>
-            <div :class="$style.secondaire">
-              <span :class="$style.prix">{{ c.prix.montant }} {{ c.prix.devise }}</span>
-              <span v-if="c.onglet">
-                · onglet « {{ c.onglet.nom }} », colonne {{ c.onglet.gauche }}, ligne {{ c.onglet.haut }}
-              </span>
-            </div>
+  <FenetreMaison :config="config" titre="Chuchotements" :etat="etat" :aide="AIDE" largeur="34rem">
+    <template #actions>
+      <button class="apt-btn" aria-label="Vider" :disabled="!aVider" title="Supprimer les lignes non épinglées"
+        @click="viderTout">
+        <i class="fas fa-broom" />
+      </button>
+    </template>
+    <div v-if="!lignes.length" :class="$style.vide">Aucune demande d'achat reçue.</div>
+    <ul v-else :class="$style.liste">
+      <li v-for="c in lignes" :key="c.id" :class="[$style.ligne, { [$style.epingle]: c.epingle }]">
+        <span :class="$style.heure" :title="c.horodatage">{{ libelleHeure(c.horodatage, maintenant) }}</span>
+        <div :class="$style.detail">
+          <div>
+            <span :class="$style.acheteur">{{ c.acheteur }}</span>
+            veut
+            <span :class="$style.objet">{{ c.quantite ? `${c.quantite} × ` : '' }}{{ c.objet }}</span>
           </div>
-          <button :class="[$style.bouton, { [$style.actif]: c.epingle }]"
-            :title="c.epingle ? 'Désépingler' : 'Épingler (jamais purgé)'" @click="liste = basculerEpingle(liste, c.id)">
-            <i class="fas fa-thumbtack" />
-          </button>
-          <button :class="$style.bouton" title="Supprimer cette ligne" @click="liste = supprimer(liste, c.id)">
-            <i class="fas fa-trash" />
-          </button>
-        </li>
-      </ul>
-    </div>
-  </Widget>
+          <div :class="$style.secondaire">
+            <span :class="$style.prix">{{ c.prix.montant }} {{ c.prix.devise }}</span>
+            <span v-if="c.onglet">
+              · onglet « {{ c.onglet.nom }} », colonne {{ c.onglet.gauche }}, ligne {{ c.onglet.haut }}
+            </span>
+          </div>
+        </div>
+        <button class="apt-btn" :aria-pressed="c.epingle"
+          :title="c.epingle ? 'Désépingler' : 'Épingler (jamais purgé)'" @click="liste = basculerEpingle(liste, c.id)">
+          <i class="fas fa-thumbtack" />
+        </button>
+        <button class="apt-btn" title="Supprimer cette ligne" @click="liste = supprimer(liste, c.id)">
+          <i class="fas fa-trash" />
+        </button>
+      </li>
+    </ul>
+  </FenetreMaison>
 </template>
 
 <script lang="ts">
@@ -62,7 +56,7 @@ import {
   ajouter, basculerEpingle, creerChuchotement, libelleHeure, lireStockage,
   ordonner, supprimer, viderNonEpingles, type Chuchotement
 } from './historique'
-import Widget from '../overlay/Widget.vue'
+import FenetreMaison from '../overlay/FenetreMaison.vue'
 
 const CLE_STOCKAGE = 'apt-chuchotements'
 
@@ -84,6 +78,8 @@ const liste = ref<Chuchotement[]>(lireStockage(localStorage.getItem(CLE_STOCKAGE
 const lignes = computed(() => ordonner(liste.value))
 const aVider = computed(() => liste.value.some(c => !c.epingle))
 const maintenant = new Date()
+const etat = computed(() => `${liste.value.length} demande${liste.value.length > 1 ? 's' : ''}`)
+const AIDE = 'Les demandes d\'achat reçues par message privé apparaissent ici, avec l\'onglet et la case de l\'objet. La punaise garde une ligne (elle n\'est jamais purgée), la corbeille la supprime, le balai vide les lignes non épinglées.'
 
 watch(liste, (valeur) => {
   localStorage.setItem(CLE_STOCKAGE, JSON.stringify(valeur))
@@ -115,43 +111,9 @@ onUnmounted(() => {
 </script>
 
 <style lang="postcss" module>
-.panneau {
-  width: 34rem;
-  max-width: 100%;
-  @apply rounded border border-gray-700 text-gray-200;
-  background: rgba(20, 20, 20, 0.92);
-}
-
-.entete {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  @apply px-2 py-1 border-b border-gray-700;
-}
-
-.titre {
-  @apply font-bold;
-  color: #e9cf9e;
-}
-
-.compte {
-  @apply text-gray-500 flex-1;
-}
-
-.vider {
-  @apply px-2 py-0.5 rounded text-gray-300;
-
-  &:not(:disabled):hover {
-    @apply bg-gray-700;
-  }
-
-  &:disabled {
-    @apply text-gray-600;
-  }
-}
-
 .vide {
-  @apply p-3 text-gray-500;
+  padding: 0.75rem;
+  color: var(--apt-sourd);
 }
 
 .liste {
@@ -163,16 +125,17 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  @apply px-2 py-1 border-b border-gray-800;
+  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid var(--apt-filet);
 }
 
 .epingle {
-  background: rgba(233, 207, 158, 0.08);
+  background: var(--apt-fond-tete);
 }
 
 .heure {
-  @apply text-gray-500 font-mono;
   min-width: 3.5rem;
+  color: var(--apt-sourd);
 }
 
 .detail {
@@ -181,36 +144,19 @@ onUnmounted(() => {
 }
 
 .acheteur {
-  @apply font-bold text-gray-100;
+  font-weight: 700;
 }
 
 .objet {
-  color: #e9cf9e;
+  color: var(--apt-accent-clair);
 }
 
 .secondaire {
-  @apply text-gray-400 text-sm;
+  font-size: 0.9rem;
+  color: var(--apt-sourd);
 }
 
 .prix {
-  @apply text-gray-200;
-}
-
-.bouton {
-  @apply rounded text-gray-500;
-  width: 1.75rem;
-  height: 1.75rem;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  &:hover {
-    @apply bg-gray-700 text-gray-100;
-  }
-}
-
-.actif {
-  color: #e9cf9e;
+  color: var(--apt-texte);
 }
 </style>
