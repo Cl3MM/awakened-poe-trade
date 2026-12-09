@@ -27,6 +27,7 @@ import type { RejeuMortWidget } from '@/web/overlay/interfaces'
 import { dureeValide, parserPersonnages } from './rejeu'
 
 import HotkeysGeneric, { HotkeySchema } from '../settings/HotkeysGeneric.vue'
+import UiCheckbox from '@/web/ui/UiCheckbox.vue'
 
 const props = defineProps(configProp<RejeuMortWidget>())
 
