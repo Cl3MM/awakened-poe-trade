@@ -87,3 +87,30 @@ test('un stockage abîmé ou absent donne un journal vide, une ligne invalide es
   const bon = echange('a')
   assert.deepEqual(lireStockage(JSON.stringify([bon, { id: 'x' }])), [bon])
 })
+
+test('le filtre Achats ne garde que les achats, Ventes que les ventes, Tous garde tout', () => {
+  const liste = [echange('a'), echange('b', { sens: 'vente' }), echange('c')]
+  assert.deepEqual(filtrer(liste, '', 'achat').map(e => e.id), ['a', 'c'])
+  assert.deepEqual(filtrer(liste, '', 'vente').map(e => e.id), ['b'])
+  assert.equal(filtrer(liste, '', 'tous').length, 3)
+})
+
+test('le filtre de type se combine avec la recherche par objet', () => {
+  const liste = [
+    echange('a', { objet: 'Divine Orb' }),
+    echange('b', { objet: 'Divine Orb', sens: 'vente' }),
+    echange('c', { objet: 'Exalted Orb' })
+  ]
+  assert.deepEqual(filtrer(liste, 'divine', 'vente').map(e => e.id), ['b'])
+})
+
+test('les totaux séparent dépensé et reçu par monnaie, sans mélanger chaos et divine', () => {
+  const liste = [
+    echange('a', { quantite: '10', prix: '5' }),
+    echange('b', { quantite: '2', prix: '3', sens: 'vente' }),
+    echange('c', { quantite: '1', prix: '2', devise: 'divine' })
+  ]
+  const somme = totaux(liste)
+  assert.deepEqual(somme.chaos, { achat: 50, vente: 6 })
+  assert.deepEqual(somme.divine, { achat: 2, vente: 0 })
+})

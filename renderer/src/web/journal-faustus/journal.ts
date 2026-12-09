@@ -68,10 +68,13 @@ export function supprimer (liste: Echange[], id: string): Echange[] {
   return liste.filter(e => e.id !== id)
 }
 
-export function filtrer (liste: Echange[], recherche: string): Echange[] {
+export type FiltreSens = 'tous' | Sens
+
+export function filtrer (liste: Echange[], recherche: string, sens: FiltreSens = 'tous'): Echange[] {
   const motif = recherche.trim().toLocaleLowerCase()
-  if (!motif) return liste
-  return liste.filter(e => e.objet.toLocaleLowerCase().includes(motif))
+  return liste.filter(e =>
+    (sens === 'tous' || e.sens === sens) &&
+    (!motif || e.objet.toLocaleLowerCase().includes(motif)))
 }
 
 export function totaux (liste: Echange[]): Totaux {
