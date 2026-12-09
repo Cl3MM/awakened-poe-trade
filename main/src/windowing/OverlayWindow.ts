@@ -104,14 +104,12 @@ export class OverlayWindow {
       overlayInteractif: this.isInteractable,
       survolWidgetEpingle: this.survolWidgetEpingle
     })
-    this.logger.write(`debug [Souris] jeuActif=${this.poeWindow.isActive} interactif=${this.isInteractable} survol=${this.survolWidgetEpingle} ignorer=${ignorer}`)
     this.window.setIgnoreMouseEvents(ignorer, transmettre ? { forward: true } : undefined)
   }
 
   // Sous macOS, l'overlay qui ignore la souris ne reçoit aucun mouvement au-dessus du jeu
   // (forward sans effet) : on suit le curseur au niveau du système, comme WidgetAreaTracker.
   private suivreZone (zone: Zone | null) {
-    this.logger.write(`debug [Souris] zone=${JSON.stringify(zone)}`)
     if (zone && !this.zoneEpinglee) {
       uIOhook.addListener('mousemove', this.surMouvement)
       uIOhook.addListener('mousedown', this.surClic)
@@ -130,7 +128,6 @@ export class OverlayWindow {
   // Le premier clic sur une fenêtre inactive n'atteint pas la page sous macOS :
   // on active l'overlay dès le clic système, pour que la saisie suive.
   private readonly surClic = (e: UiohookMouseEvent) => {
-    this.logger.write(`debug [Souris] clic x=${e.x} y=${e.y} zone=${JSON.stringify(this.zoneEpinglee)}`)
     if (pointDansZone(e, this.zoneEpinglee)) this.assertOverlayActive()
   }
 
