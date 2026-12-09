@@ -1,0 +1,58 @@
+/* Thème bleu des widgets maison (barre, calculette, recherches, rejeu, journal, chuchotements). */
+:root {
+  --apt-fond: #111a2b;
+  --apt-fond-tete: #16243a;
+  --apt-fond-champ: #1a2436;
+  --apt-fond-creux: #0a0f18;
+  --apt-bord: #2b3e5e;
+  --apt-filet: #22324d;
+  --apt-accent: #4c9eff;
+  --apt-accent-clair: #7fb2ff;
+  --apt-actif: #1c3354;
+  --apt-texte: #e8eef8;
+  --apt-sourd: #9db0cc;
+  --apt-danger: #ff8a84;
+  --apt-vente: #f0b45a;
+}
+
+/* Bouton carré à icône, utilisé dans tous les en-têtes. */
+.apt-btn {
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  font-weight: 700;
+  color: var(--apt-sourd);
+}
+.apt-btn:hover:not(:disabled) { background: var(--apt-actif); color: var(--apt-texte); }
+.apt-btn[aria-pressed='true'] { background: var(--apt-actif); color: var(--apt-accent); }
+.apt-btn:disabled { opacity: 0.4; }
+.apt-btn:focus-visible,
+.apt-champ:focus-visible { outline: 2px solid var(--apt-accent); outline-offset: 1px; }
+
+.apt-champ {
+  height: 2rem;
+  padding: 0 0.5rem;
+  border-radius: 4px;
+  background: var(--apt-fond-creux);
+  border: 1px solid var(--apt-bord);
+  color: var(--apt-texte);
+}
+
+.apt-segments {
+  display: flex;
+  padding: 3px;
+  border-radius: 6px;
+  background: var(--apt-fond-creux);
+  border: 1px solid var(--apt-filet);
+}
+.apt-segments button {
+  height: 1.75rem;
+  padding: 0 0.75rem;
+  border-radius: 4px;
+  color: var(--apt-sourd);
+}
+.apt-segments button[aria-checked='true'] { background: var(--apt-actif); color: var(--apt-texte); }

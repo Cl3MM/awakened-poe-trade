@@ -33,6 +33,8 @@ export interface Anchor {
 export interface WidgetMenu extends Widget {
   anchor: Anchor
   alwaysShow: boolean
+  // wmId des widgets retirés de la barre : ils existent toujours, avec leurs réglages.
+  retires: number[]
 }
 
 export interface PriceCheckWidget extends Widget {
@@ -80,7 +82,7 @@ export interface JournalFaustusWidget extends Widget {
 export interface CalculetteWidget extends Widget {
   anchor: Anchor
   toggleKey: string | null
-  devise: 'chaos' | 'divine'
+  devise: 'chaos' | 'divine' | 'exalted' | 'annulment'
   replie: boolean
   // Épinglée : reste visible par-dessus le jeu quand l'overlay n'est pas actif
   epingle: boolean
