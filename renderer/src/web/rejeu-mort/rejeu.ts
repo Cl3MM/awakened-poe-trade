@@ -5,6 +5,8 @@ export const VITESSE_MIN = 0.25
 export const VITESSE_MAX = 1
 export const IMAGES_PAR_SECONDE = 30
 export const DUREE_PAR_DEFAUT = 20
+// Durées proposées sur le widget ; les réglages acceptent de 5 à 120 s.
+export const DUREES_CLIP = [10, 20, 30]
 
 export interface Clip {
   chemin: string

@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import * as assert from 'node:assert/strict'
 import {
-  ajouterClip, dureeValide, genererMotDePasse, imageSuivante, limiterVitesse, lireStockage,
+  ajouterClip, dureeValide, DUREES_CLIP, genererMotDePasse, imageSuivante, limiterVitesse, lireStockage,
   MAX_CLIPS, parserPersonnages, urlClip, type Clip
 } from '../src/web/rejeu-mort/rejeu.ts'
 import { delaiReessai } from '../../main/src/obs/reessai.ts'
@@ -68,4 +68,10 @@ test('réessai : délai qui double avec le hasard, plafonné à 30 s', () => {
   assert.equal(delaiReessai(0, 0), 500)
   assert.equal(delaiReessai(2, 1), 4000)
   assert.equal(delaiReessai(20, 1), 30000)
+})
+
+test('les durées proposées sur le widget sont toutes acceptées par les réglages', () => {
+  // Une durée du widget refusée par dureeValide retomberait sur 20 s sans prévenir.
+  for (const d of DUREES_CLIP) assert.equal(dureeValide(d), d)
+  assert.deepEqual(DUREES_CLIP, [10, 20, 30])
 })

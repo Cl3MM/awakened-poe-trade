@@ -1,47 +1,48 @@
 <template>
-  <Widget :config="config" move-handles="tc" :hideable="false" :inline-edit="false">
-    <div :class="$style.panneau">
-      <div :class="$style.entete">
-        <span :class="$style.titre">Rejeu de mort</span>
-        <span :class="$style.compte">{{ clips.length }} / {{ MAX_CLIPS }}</span>
-        <button :class="$style.bouton" title="Fermer" @click="wm.hide(config.wmId)">
-          <i class="fas fa-times" />
-        </button>
+  <FenetreMaison :config="config" titre="Rejeu de mort" :etat="etat" :aide="AIDE" largeur="36rem">
+    <div :class="$style.reglages">
+      <label :class="$style.allume">
+        <input v-model="config.actif" type="checkbox"> Rejeu allumé
+      </label>
+      <span :class="$style.duree">Durée du clip</span>
+      <div class="apt-segments" role="radiogroup" aria-label="Durée du clip">
+        <button v-for="d in DUREES_CLIP" :key="d" role="radio" :aria-checked="config.dureeSecondes === d"
+          @click="config.dureeSecondes = d">{{ d }} s</button>
       </div>
-
-      <div v-if="!config.actif" :class="$style.vide">
-        Rejeu désactivé : survoler ce widget et cliquer « Edit » à sa gauche pour l'activer.
-      </div>
-      <div v-else-if="!clips.length" :class="$style.vide">Aucune mort enregistrée.</div>
-
-      <template v-if="choisi">
-        <video ref="lecteur" :key="choisi.chemin" :src="urlClip(choisi.chemin)" :class="$style.video"
-          autoplay controls muted @loadedmetadata="appliquerVitesse" />
-        <div :class="$style.commandes">
-          <button :class="$style.bouton" title="Image précédente" @click="deplacer(-1)">
-            <i class="fas fa-step-backward" />
-          </button>
-          <button :class="$style.bouton" title="Lecture / pause" @click="basculerLecture">
-            <i class="fas fa-play" />
-          </button>
-          <button :class="$style.bouton" title="Image suivante" @click="deplacer(1)">
-            <i class="fas fa-step-forward" />
-          </button>
-          <input v-model.number="vitesse" type="range" :min="VITESSE_MIN" :max="VITESSE_MAX" step="0.25"
-            title="Vitesse de lecture" :class="$style.vitesse" @input="appliquerVitesse">
-          <span :class="$style.valeurVitesse">x{{ vitesse }}</span>
-        </div>
-      </template>
-
-      <ul v-if="clips.length" :class="$style.liste">
-        <li v-for="c in clips" :key="c.chemin" :class="[$style.ligne, { [$style.choisie]: c === choisi }]"
-          @click="choisir(c)">
-          <span :class="$style.heure">{{ libelleHeure(c.heure) }}</span>
-          <span :class="$style.nom">{{ c.personnage }}</span>
-        </li>
-      </ul>
     </div>
-  </Widget>
+
+    <div v-if="!config.actif" :class="$style.vide">
+      Le rejeu est éteint. Coche « Rejeu allumé » pour lancer OBS et garder les dernières secondes de jeu.
+    </div>
+    <div v-else-if="!clips.length" :class="$style.vide">Enregistrement en cours. Aucune mort pour l'instant.</div>
+
+    <template v-if="choisi">
+      <video ref="lecteur" :key="choisi.chemin" :src="urlClip(choisi.chemin)" :class="$style.video"
+        autoplay controls muted @loadedmetadata="appliquerVitesse" />
+      <div :class="$style.commandes">
+        <button class="apt-btn" aria-label="Image précédente" title="Image précédente" @click="deplacer(-1)">
+          <i class="fas fa-step-backward" />
+        </button>
+        <button class="apt-btn" aria-label="Lecture ou pause" title="Lecture / pause" @click="basculerLecture">
+          <i class="fas fa-play" />
+        </button>
+        <button class="apt-btn" aria-label="Image suivante" title="Image suivante" @click="deplacer(1)">
+          <i class="fas fa-step-forward" />
+        </button>
+        <input v-model.number="vitesse" type="range" :min="VITESSE_MIN" :max="VITESSE_MAX" step="0.25"
+          title="Vitesse de lecture" aria-label="Vitesse de lecture" :class="$style.vitesse" @input="appliquerVitesse">
+        <span :class="$style.valeurVitesse">x{{ vitesse }}</span>
+      </div>
+    </template>
+
+    <ul v-if="clips.length" :class="$style.liste">
+      <li v-for="c in clips" :key="c.chemin" :class="[$style.ligne, { [$style.choisie]: c === choisi }]"
+        @click="choisir(c)">
+        <span :class="$style.heure">{{ libelleHeure(c.heure) }}</span>
+        <span :class="$style.nom">{{ c.personnage }}</span>
+      </li>
+    </ul>
+  </FenetreMaison>
 </template>
 
 <script lang="ts">
@@ -57,16 +58,18 @@ export default {
 </script>
 
 <script setup lang="ts">
-import { inject, ref, watch, onUnmounted } from 'vue'
+import { computed, inject, ref, watch, onUnmounted } from 'vue'
 import { Host } from '@/web/background/IPC'
 import type { WidgetManager } from '../overlay/interfaces'
 import {
-  ajouterClip, DUREE_PAR_DEFAUT, genererMotDePasse, imageSuivante, limiterVitesse, lireStockage,
-  MAX_CLIPS, urlClip, VITESSE_MAX, VITESSE_MIN, type Clip
+  ajouterClip, DUREE_PAR_DEFAUT, DUREES_CLIP, genererMotDePasse, imageSuivante, limiterVitesse, lireStockage,
+  urlClip, VITESSE_MAX, VITESSE_MIN, type Clip
 } from './rejeu'
-import Widget from '../overlay/Widget.vue'
+import FenetreMaison from '../overlay/FenetreMaison.vue'
 
 const CLE_STOCKAGE = 'apt-rejeu-mort'
+const AIDE = 'Allumé, le rejeu garde les dernières secondes de jeu grâce à OBS (lancé et réglé par APT) ' +
+  'et te les montre au ralenti après chaque mort. Choisis ici la durée du clip : 10, 20 ou 30 secondes.'
 
 const props = defineProps<{
   config: RejeuMortWidget
@@ -90,6 +93,7 @@ const clips = ref<Clip[]>(lireStockage(localStorage.getItem(CLE_STOCKAGE)))
 const choisi = ref<Clip | null>(clips.value[0] ?? null)
 const lecteur = ref<HTMLVideoElement | null>(null)
 const vitesse = ref(0.5)
+const etat = computed(() => props.config.actif ? `Enregistre, clip de ${props.config.dureeSecondes} s` : 'Éteint')
 
 const FORMAT_HEURE = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeStyle: 'medium' })
 const libelleHeure = (iso: string) => FORMAT_HEURE.format(new Date(iso))
@@ -141,45 +145,36 @@ onUnmounted(() => {
 </script>
 
 <style lang="postcss" module>
-.panneau {
-  width: 36rem;
-  max-width: 100%;
-  @apply rounded border border-gray-700 text-gray-200;
-  background: rgba(20, 20, 20, 0.92);
+.reglages {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--apt-filet);
 }
 
-.entete {
+.allume {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  @apply px-2 py-1 border-b border-gray-700;
-}
+  cursor: pointer;
 
-.titre {
-  @apply font-bold;
-  color: #e9cf9e;
-}
-
-.compte {
-  @apply text-gray-500 flex-1;
-}
-
-.bouton {
-  @apply rounded text-gray-400;
-  width: 1.75rem;
-  height: 1.75rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-
-  &:hover {
-    @apply bg-gray-700 text-gray-100;
+  input {
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--apt-accent);
   }
 }
 
+.duree {
+  margin-left: auto;
+  color: var(--apt-sourd);
+}
+
 .vide {
-  @apply px-2 py-3 text-center text-gray-500;
+  padding: 0.75rem;
+  color: var(--apt-sourd);
 }
 
 .video {
@@ -191,16 +186,18 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  @apply px-2 py-1 border-b border-gray-700;
+  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid var(--apt-filet);
 }
 
 .vitesse {
   flex: 1;
+  accent-color: var(--apt-accent);
 }
 
 .valeurVitesse {
-  @apply font-mono text-gray-400;
   width: 3rem;
+  color: var(--apt-sourd);
 }
 
 .liste {
@@ -212,20 +209,22 @@ onUnmounted(() => {
   display: flex;
   gap: 0.75rem;
   cursor: pointer;
-  @apply px-2 py-1 border-b border-gray-800;
+  padding: 0.25rem 0.75rem;
+  border-bottom: 1px solid var(--apt-filet);
 
   &:hover {
-    @apply bg-gray-800;
+    background: var(--apt-fond-tete);
   }
 }
 
 .choisie {
-  @apply bg-gray-700;
+  background: var(--apt-actif);
 }
 
 .heure {
-  @apply text-gray-500 text-xs;
   width: 8rem;
+  font-size: 0.85rem;
+  color: var(--apt-sourd);
 }
 
 .nom {
